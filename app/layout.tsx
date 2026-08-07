@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Spectral, Hanken_Grotesk } from "next/font/google";
 import "./globals.css";
 import { site } from "@/lib/content";
+import { isAway } from "@/lib/away";
 import { JsonLd } from "@/components/JsonLd";
 import { Header } from "@/components/sections/Header";
 import { Footer } from "@/components/sections/Footer";
@@ -75,7 +76,11 @@ export default function RootLayout({
     >
       <body className="min-h-full bg-limestone">
         <JsonLd />
-        <Header />
+        {/*
+          Evaluated at build time for prerendered routes, which is why the
+          banner re-checks the date in the browser. See lib/away.ts.
+        */}
+        <Header awayNow={isAway()} />
         <main>{children}</main>
         <Footer />
         <Analytics />

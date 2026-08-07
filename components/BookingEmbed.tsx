@@ -1,5 +1,7 @@
 import { site } from "@/lib/content";
+import { isAway } from "@/lib/away";
 import { Button } from "@/components/ui/Button";
+import { AwayCard } from "@/components/AwayNotice";
 
 /**
  * BookingEmbed — the single integration point for online bookings.
@@ -16,14 +18,23 @@ export function BookingEmbed() {
 
   if (bookingUrl) {
     return (
-      <div className="overflow-hidden rounded-[var(--radius-xl2)] border border-line bg-cream shadow-sm">
-        <iframe
-          src={bookingUrl}
-          title={`Book an appointment with ${site.businessName}`}
-          className="h-[760px] w-full"
-          loading="lazy"
-        />
-      </div>
+      <>
+        {/*
+          Sits above the calendar so a blocked-out diary reads as "he's away"
+          rather than "this site is broken". Renders nothing when he's here.
+          Covers the home page and /services in one place, since both render
+          this component.
+        */}
+        <AwayCard initiallyAway={isAway()} />
+        <div className="overflow-hidden rounded-[var(--radius-xl2)] border border-line bg-cream shadow-sm">
+          <iframe
+            src={bookingUrl}
+            title={`Book an appointment with ${site.businessName}`}
+            className="h-[760px] w-full"
+            loading="lazy"
+          />
+        </div>
+      </>
     );
   }
 

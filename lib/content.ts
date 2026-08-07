@@ -78,6 +78,35 @@ export const site = {
   hoursNote: "Additional appointments may be available on request.",
 };
 
+/**
+ * AWAY NOTICE — shown site-wide (a strip in the header) and above the booking
+ * calendar while Andres is on leave.
+ *
+ * Dates are ISO (YYYY-MM-DD) and read in Melbourne time. `until` is the FIRST
+ * DAY BACK, so the notice takes itself down at the start of that day with no
+ * redeploy needed. Nothing else has to be edited to turn it off.
+ *
+ * To end a break early: set `until` to today's date.
+ * To reuse it for the next break: change the two dates and the four strings.
+ *
+ * The banner has a short and a long version so it never wraps to two lines on
+ * a phone, which would push the header down over the page headings.
+ */
+export const awayNotice = {
+  from: "2026-08-07",
+  /** First day back in the clinic (a Wednesday, his usual day). */
+  until: "2026-09-23",
+  /** Header strip, below the sm breakpoint. Keep this very short. */
+  bannerShort: "Away until Wed 23 Sept. Bookings open.",
+  /** Header strip, sm and up. */
+  bannerLong:
+    "I'm away until Wednesday 23 September. Online bookings are open for appointments from then.",
+  /** Card above the booking calendar. */
+  heading: "I'm away until Wednesday 23 September.",
+  body:
+    "You can still book below. The calendar is open for appointments from Wednesday 23 September onward, so feel free to lock in a time now. If you have a question before then, send me an email and I'll reply as soon as I can.",
+};
+
 export const hero = {
   eyebrow: "Mornington · Mornington Peninsula",
   /** Headline is split so the accent word can be styled separately. */

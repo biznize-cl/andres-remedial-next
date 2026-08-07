@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
+import { AwayBanner } from "@/components/AwayNotice";
 import { site } from "@/lib/content";
 
 // Treatments is now a real page; the rest are in-page anchors on the home page.
@@ -21,8 +22,12 @@ const NAV = [
  * Header — transparent over the dark hero, then settles into a solid bar on
  * scroll. Anchors are path-aware: on the home page they scroll in-page; on
  * other routes (e.g. /services) they point back to "/#…" so they still work.
+ *
+ * The away banner rides inside this fixed element, so every page gets it with
+ * no layout maths of its own. `awayNow` is the server's date check, passed in
+ * from the root layout; the banner re-verifies it after hydration.
  */
-export function Header() {
+export function Header({ awayNow = false }: { awayNow?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const onHome = usePathname() === "/";
@@ -48,6 +53,8 @@ export function Header() {
           : "border-b border-transparent"
       }`}
     >
+      <AwayBanner initiallyAway={awayNow} bookHref={anchor("book")} />
+
       <Container className="flex h-16 items-center justify-between sm:h-20">
         <a
           href={onHome ? "#top" : "/"}
