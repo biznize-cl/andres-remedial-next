@@ -77,6 +77,31 @@ body {
   transform: none;
 }
 
+/*
+  Two escape hatches, because `.reveal` starts at opacity 0 and only becomes
+  visible when the Reveal component's IntersectionObserver runs. Without these,
+  content that depends on it is invisible — and on /about that is the entire
+  body of the page.
+
+  `scripting: none` covers no-JS readers and text-mode crawlers. The
+  reduced-motion rule drops the JS dependency for those users too rather than
+  just shortening the fade (the global block above already handles the motion).
+*/
+@media (scripting: none) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
 /* Slow drift for the hero contour signature. */
 @keyframes contour-drift {
   0% {

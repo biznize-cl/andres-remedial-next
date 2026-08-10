@@ -4,25 +4,43 @@ import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/Reveal";
 import { Contours } from "@/components/Contours";
+import { PersonJsonLd, BreadcrumbJsonLd } from "@/components/JsonLd";
 import { bio, about, site } from "@/lib/content";
+
+const ogTitle = `About Andres | ${site.businessName}`;
+const ogDescription =
+  "From competitive tennis and physiotherapy in Chile to remedial therapy on the Mornington Peninsula.";
 
 export const metadata: Metadata = {
   title: "About Andres",
   description:
     "Andres Jackson — remedial massage therapist in Mornington, with a background in physiotherapy and high-performance sport. His story, approach, and philosophy.",
   alternates: { canonical: "/about" },
+  // Metadata merges SHALLOWLY per top-level key: declaring `openGraph` here
+  // replaces the root's entirely, so type/locale/siteName have to be repeated
+  // or they go missing. Same reason `twitter` is spelled out — without it this
+  // page inherits the homepage's Twitter title and description verbatim.
   openGraph: {
-    title: `About Andres | ${site.businessName}`,
-    description:
-      "From competitive tennis and physiotherapy in Chile to remedial therapy on the Mornington Peninsula.",
+    type: "website",
+    locale: "en_AU",
+    siteName: site.businessName,
+    title: ogTitle,
+    description: ogDescription,
     url: `${site.url}/about`,
-    images: [{ url: "/og.svg", width: 1200, height: 630 }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: ogTitle,
+    description: ogDescription,
   },
 };
 
 export default function AboutPage() {
   return (
     <>
+      <PersonJsonLd />
+      <BreadcrumbJsonLd name="About Andres" path="/about" />
+
       {/* Intro band */}
       <section className="relative overflow-hidden bg-brand text-cream">
         <Contours
@@ -127,7 +145,7 @@ export default function AboutPage() {
         />
         <Container className="relative text-center">
           <h2 className="font-display text-3xl font-medium sm:text-4xl">
-            Ready when you are.
+            Work with me.
           </h2>
           <p className="mx-auto mt-3 max-w-md text-sage-light">
             Book a remedial treatment, or get in touch if you&rsquo;re not sure
@@ -137,8 +155,10 @@ export default function AboutPage() {
             <Button href="/#book" variant="primary">
               Book an appointment
             </Button>
-            <Button href="/" variant="outline" className="text-cream">
-              Back to home
+            {/* Points at /services rather than home: it's the natural next
+                read from the bio, and it cross-links the two subpages. */}
+            <Button href="/services" variant="outline" className="text-cream">
+              See what a treatment involves
             </Button>
           </div>
         </Container>

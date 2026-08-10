@@ -17,12 +17,6 @@ export type Service = {
   price: string;
 };
 
-export type Testimonial = {
-  quote: string;
-  author: string;
-  detail: string;
-};
-
 export type Faq = {
   question: string;
   answer: string;
@@ -42,8 +36,13 @@ export const site = {
   credential: "Remedial Massage Therapist",
   /** Short tagline used in the document title. */
   tagline: "Remedial Massage in Mornington",
-  /** Used for absolute URLs in metadata, sitemap and structured data. */
-  url: "https://www.andresremedial.com.au", // TODO: confirm real domain
+  /**
+   * Used for absolute URLs in metadata, sitemap and structured data.
+   * Confirmed live: the apex 308-redirects to this www host, so this is the
+   * canonical origin. Changing it moves every canonical, sitemap URL and
+   * schema.org `url` on the site.
+   */
+  url: "https://www.andresremedial.com.au",
   /** Contact details (phone verified from Google listing). */
   phone: "0493 828 268",
   phoneHref: "tel:+61493828268",
@@ -66,10 +65,7 @@ export const site = {
     instagram: "https://www.instagram.com/andres.remedial",
     facebook: "", // none provided — leave "" to hide
   },
-  /**
-   * Opening hours. If you change these, also update
-   * openingHoursSpecification in JsonLd.tsx.
-   */
+  /** Opening hours as shown on the page. See `machineHours` for the schema. */
   hours: [
     { day: "Wednesday", time: "9:20am – 12:30pm, 3:00pm – 8:20pm" },
     { day: "Alternate Saturdays", time: "By appointment only" },
@@ -77,6 +73,50 @@ export const site = {
   ] as const,
   hoursNote: "Additional appointments may be available on request.",
 };
+
+/**
+ * The same opening hours in the 24-hour form schema.org needs, feeding
+ * openingHoursSpecification in JsonLd.tsx. Kept beside `site.hours` because
+ * the two must agree: this used to be hand-copied into JsonLd.tsx, where it
+ * could drift silently.
+ *
+ * Wednesday runs in two blocks (morning, then afternoon/evening). Saturdays
+ * are alternate and by arrangement, so they carry a note rather than being
+ * dropped — omitting them entirely made Google's hours panel read
+ * Wednesday-only.
+ */
+/**
+ * When each page's copy last actually changed, for sitemap.xml.
+ *
+ * UPDATE THE RELEVANT DATE when you edit that page's wording. Leaving it stale
+ * is better than the old `new Date()`, which claimed every page changed on
+ * every deploy. Format is YYYY-MM-DD.
+ */
+export const contentUpdated = {
+  home: new Date("2026-08-09"),
+  services: new Date("2026-08-09"),
+  about: new Date("2026-08-09"),
+};
+
+export type MachineHours = {
+  dayOfWeek: string;
+  /** 24-hour "HH:MM". */
+  opens: string;
+  closes: string;
+  /** Optional qualifier, e.g. for hours that aren't every week. */
+  note?: string;
+};
+
+export const machineHours: MachineHours[] = [
+  { dayOfWeek: "Wednesday", opens: "09:20", closes: "12:30" },
+  { dayOfWeek: "Wednesday", opens: "15:00", closes: "20:20" },
+  {
+    dayOfWeek: "Saturday",
+    opens: "09:00",
+    closes: "17:00",
+    note: "Alternate Saturdays, by appointment only.",
+  },
+];
 
 /**
  * AWAY NOTICE — shown site-wide (a strip in the header) and above the booking
@@ -116,12 +156,12 @@ export const hero = {
     "Targeted remedial massage to reduce pain, support recovery from injury, and help you move through life with more freedom, just minutes from the Mornington foreshore.",
   primaryCta: "Book an appointment",
   secondaryCta: "See treatments",
-  /** Trust badges under the hero — verified facts only. */
-  badges: [
-    "Rated 5.0 ★ on Google",
-    "Easy online booking",
-    "Mornington Peninsula",
-  ],
+  /**
+   * Trust badges under the hero — verified facts only. The Google rating is
+   * NOT listed here: it's read live and prepended by the Hero component, so a
+   * change in the real rating can't leave a stale number on the page.
+   */
+  badges: ["Easy online booking", "Mornington Peninsula"],
 };
 
 export const servicesIntro = {
@@ -227,30 +267,14 @@ export const rebates = {
   ],
 };
 
-/**
- * Fallback testimonials — only shown if the live Google reviews can't be
- * fetched. Kept generic; the live section shows real Google reviews.
+/*
+ * NOTE: there is deliberately no fallback `testimonials` array here any more.
+ *
+ * It used to hold three invented quotes that rendered as real client reviews
+ * whenever the Google Places call failed, which on a healthcare site is not a
+ * risk worth carrying for a cosmetic gap. The Reviews section now shows a link
+ * to the Google listing instead when live reviews are unavailable.
  */
-export const testimonials: Testimonial[] = [
-  {
-    quote:
-      "I'd had a tight shoulder for months and tried everything. Two sessions in and I finally have my range of movement back, and the homework actually made the difference.",
-    author: "Priya M.",
-    detail: "Mount Martha",
-  },
-  {
-    quote:
-      "Genuinely the most thorough remedial work I've had. Andres explained exactly what was going on instead of just rubbing where it hurt.",
-    author: "Dave R.",
-    detail: "Mornington",
-  },
-  {
-    quote:
-      "So well looked after. Andres took the time to understand the problem, and my lower back has never been happier.",
-    author: "Hannah L.",
-    detail: "Safety Beach",
-  },
-];
 
 export const faqGroups: FaqGroup[] = [
   {

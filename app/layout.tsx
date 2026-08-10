@@ -3,7 +3,7 @@ import { Spectral, Hanken_Grotesk } from "next/font/google";
 import "./globals.css";
 import { site } from "@/lib/content";
 import { isAway } from "@/lib/away";
-import { JsonLd } from "@/components/JsonLd";
+import { BusinessJsonLd } from "@/components/JsonLd";
 import { Header } from "@/components/sections/Header";
 import { Footer } from "@/components/sections/Footer";
 import { Analytics } from "@vercel/analytics/next";
@@ -11,10 +11,13 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 
 // Display: Spectral — a calm, low-contrast literary serif (deliberately not
 // the Playfair/Fraunces default). Body: Hanken Grotesk — a warm humanist sans.
+// Spectral is a static family, so every weight listed is a separate file
+// preloaded on first paint. Only 400 (headings with no weight class) and 500
+// (`font-medium`) are actually used — 600 was ~15KB of dead payload.
 const spectral = Spectral({
   variable: "--font-spectral",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "500"],
   display: "swap",
 });
 
@@ -42,7 +45,10 @@ export const metadata: Metadata = {
     "deep tissue massage Mornington",
     "sports massage Mornington",
   ],
-  alternates: { canonical: "/" },
+  // No `alternates` here on purpose. A canonical set on the root layout is
+  // inherited by every page that doesn't declare its own, which would quietly
+  // point a new page at the homepage and drop it from the index. Each page
+  // sets its own canonical instead — including app/page.tsx.
   openGraph: {
     type: "website",
     locale: "en_AU",
@@ -50,16 +56,19 @@ export const metadata: Metadata = {
     siteName: site.businessName,
     title,
     description,
-    images: [{ url: "/og.svg", width: 1200, height: 630, alt: title }],
   },
   twitter: {
     card: "summary_large_image",
     title,
     description,
-    images: ["/og.svg"],
   },
   robots: { index: true, follow: true },
 };
+
+// og:image / twitter:image are NOT set above. They come from the
+// `opengraph-image.tsx` file convention (root, /about and /services each have
+// one), which takes priority over the metadata object and also emits the
+// type/width/height/alt tags. Setting `images` here would override it.
 
 export default function RootLayout({
   children,
@@ -74,8 +83,18 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${spectral.variable} ${hanken.variable} h-full antialiased`}
     >
+      <head>
+        {/*
+          Both iframes are lazy and below the fold, so they cost nothing up
+          front — but warming the connections means the booking calendar and
+          the map aren't paying for DNS + TLS at the moment someone scrolls to
+          them, which is exactly when they're about to convert.
+        */}
+        <link rel="preconnect" href="https://app.acuityscheduling.com" />
+        <link rel="preconnect" href="https://www.google.com" />
+      </head>
       <body className="min-h-full bg-limestone">
-        <JsonLd />
+        <BusinessJsonLd />
         {/*
           Evaluated at build time for prerendered routes, which is why the
           banner re-checks the date in the browser. See lib/away.ts.

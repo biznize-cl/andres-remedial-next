@@ -2,50 +2,41 @@ import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/Reveal";
 import { StarRating } from "@/components/StarRating";
-import { getGoogleReviews } from "@/lib/google-reviews";
-import { testimonials } from "@/lib/content";
-
-type Card = {
-  key: string;
-  author: string;
-  detail: string;
-  text: string;
-  rating: number;
-};
+import type { GoogleReviewsData } from "@/lib/google-reviews";
+import { site } from "@/lib/content";
 
 /**
- * Reviews — shows live Google reviews when GOOGLE_PLACES_API_KEY +
- * GOOGLE_PLACE_ID are set, otherwise the curated testimonials from content.ts.
- * Async server component: the Google fetch happens at build/revalidate time,
- * never in the browser.
+ * Reviews — shows live Google reviews. The data is fetched once in
+ * app/page.tsx and passed in, so this section and the hero's rating badge can
+ * never show different numbers.
+ *
+ * When Google is unavailable (`google` is null) this renders a link to the
+ * listing rather than substitute quotes. It previously fell back to three
+ * invented testimonials, which meant a single failed API call would publish
+ * fabricated reviews.
  */
-export async function Reviews() {
-  const google = await getGoogleReviews();
+export function Reviews({ google }: { google: GoogleReviewsData | null }) {
+  const cards = (google?.reviews ?? []).map((r) => ({
+    key: r.id,
+    author: r.author,
+    detail: r.relativeTime,
+    text: r.text,
+    rating: r.rating,
+  }));
 
-  const cards: Card[] = google
-    ? google.reviews.map((r) => ({
-        key: r.id,
-        author: r.author,
-        detail: r.relativeTime,
-        text: r.text,
-        rating: r.rating,
-      }))
-    : testimonials.map((t, i) => ({
-        key: `${t.author}-${i}`,
-        author: t.author,
-        detail: t.detail,
-        text: t.quote,
-        rating: 5,
-      }));
+  const heading = "What my clients say.";
 
-  const heading = google ? "What my clients say." : "What my clients say.";
+  // Only used when the live fetch failed and we have no googleMapsUri.
+  const searchUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+    `${site.businessName} ${site.address.street} ${site.address.suburb}`,
+  )}`;
 
   return (
     <section className="py-20 sm:py-28">
       <Container>
         <div className="flex flex-col items-center gap-5 text-center">
           <SectionHeading
-            eyebrow={google ? "Google reviews" : "In their words"}
+            eyebrow="Google reviews"
             heading={heading}
             align="center"
           />
@@ -109,7 +100,20 @@ export async function Reviews() {
             </a>
             . Showing a selection of my most recent.
           </p>
-        ) : null}
+        ) : (
+          // Google unreachable. Point people at the real listing rather than
+          // showing substitute quotes.
+          <p className="text-center text-ink-soft">
+            <a
+              href={searchUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-honey-dark underline-offset-2 hover:underline"
+            >
+              Read my reviews on Google
+            </a>
+          </p>
+        )}
       </Container>
     </section>
   );

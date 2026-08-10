@@ -9,11 +9,14 @@ import { Button } from "@/components/ui/Button";
 import { AwayBanner } from "@/components/AwayNotice";
 import { site } from "@/lib/content";
 
-// Treatments is now a real page; the rest are in-page anchors on the home page.
+// Treatments and About are real pages; the rest are in-page anchors on the
+// home page. "About" used to point at the /#about section, which meant the
+// /about page was reachable from exactly one body link and search engines
+// treated it as an orphan.
 const NAV = [
   { label: "Home", hash: "top" },
   { label: "Treatments", route: "/services" },
-  { label: "About", hash: "about" },
+  { label: "About", route: "/about" },
   { label: "Rebates", hash: "rebates" },
   { label: "Visit", hash: "contact" },
 ] as const;
@@ -30,7 +33,8 @@ const NAV = [
 export function Header({ awayNow = false }: { awayNow?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const onHome = usePathname() === "/";
+  const pathname = usePathname();
+  const onHome = pathname === "/";
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -62,20 +66,40 @@ export function Header({ awayNow = false }: { awayNow?: boolean }) {
             onDark ? "text-cream" : "text-ink"
           }`}
         >
+          {/*
+            No `priority` here. A 40px logo is never the LCP element, and
+            preloading it put a second `rel=preload as=image` in <head>
+            competing with the hero image for the first connection.
+          */}
           <Image
             src="/logo-badge.png"
             alt=""
             width={40}
             height={40}
             className="h-9 w-9 rounded-full bg-cream p-0.5 shadow-sm sm:h-10 sm:w-10"
-            priority
           />
           {site.businessName}
         </a>
 
         <nav className="hidden items-center gap-8 md:flex">
-          {NAV.map((item) =>
-            "route" in item ? (
+          {NAV.map((item) => {
+            // The page you're already on isn't a link — it gets aria-current
+            // and no href, which is both the accessible behaviour and stops
+            // /services and /about from linking to themselves.
+            if ("route" in item && item.route === pathname) {
+              return (
+                <span
+                  key={item.label}
+                  aria-current="page"
+                  className={`text-sm font-medium ${
+                    onDark ? "text-cream" : "text-ink"
+                  }`}
+                >
+                  {item.label}
+                </span>
+              );
+            }
+            return "route" in item ? (
               <Link key={item.label} href={item.route} className={linkClass}>
                 {item.label}
               </Link>
@@ -83,8 +107,8 @@ export function Header({ awayNow = false }: { awayNow?: boolean }) {
               <a key={item.label} href={anchor(item.hash)} className={linkClass}>
                 {item.label}
               </a>
-            ),
-          )}
+            );
+          })}
           <Button href={anchor("book")} variant="primary">
             Book now
           </Button>

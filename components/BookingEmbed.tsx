@@ -46,8 +46,9 @@ export function BookingEmbed() {
         Call or message to book your session.
       </p>
       <p className="mx-auto mt-4 max-w-md text-ink-soft">
-        Online booking is on its way. For now, the quickest way to lock in a
-        time is a quick call or text. You&rsquo;ll usually get a same-day reply.
+        The online calendar isn&rsquo;t loading right now. The quickest way to
+        lock in a time is a call or text, and you&rsquo;ll usually get a
+        same-day reply.
       </p>
       <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
         <Button href={site.phoneHref} variant="primary">
@@ -62,8 +63,9 @@ export function BookingEmbed() {
         </Button>
       </div>
       {/*
-        TODO (owner): paste your booking embed URL into NEXT_PUBLIC_BOOKING_URL
-        in .env.local to replace this card with a live booking calendar.
+        Reached only when NEXT_PUBLIC_BOOKING_URL is unset. It is set in
+        production (Acuity), so this is a safety net, not the intended state —
+        which is why the copy no longer promises booking is "on its way".
       */}
     </div>
   );

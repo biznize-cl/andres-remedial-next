@@ -4,8 +4,11 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 /**
  * Reveal — fades its children up into view once, when scrolled near.
- * Uses IntersectionObserver; degrades to instantly-visible if unsupported,
- * and the CSS in globals.css disables the motion under prefers-reduced-motion.
+ *
+ * Uses IntersectionObserver and degrades to instantly-visible if unsupported.
+ * Because `.reveal` starts at opacity 0, globals.css also force-shows it under
+ * `prefers-reduced-motion` and `scripting: none` — otherwise anything wrapped
+ * in this component is invisible to a reader without JS.
  */
 export function Reveal({
   children,

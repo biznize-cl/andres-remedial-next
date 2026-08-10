@@ -79,15 +79,25 @@ export function Contact() {
           </div>
         </div>
 
-        {/* FAQs — grouped, native <details> for accessible, JS-free accordions. */}
-        <div className="mx-auto mt-20 max-w-3xl">
-          <h3 className="text-center font-display text-2xl text-ink sm:text-3xl">
+        {/*
+          FAQs — grouped, native <details> for accessible, JS-free accordions.
+
+          Its own <section> with an <h2>, not an <h3> nested under the "Find me
+          inside The Chiro Collective" heading. The FAQs are a separate topic
+          from the clinic's location, and this also makes the DOM outline match
+          the FAQPage schema emitted on this page.
+        */}
+        <section aria-labelledby="faq-heading" className="mx-auto mt-20 max-w-3xl">
+          <h2
+            id="faq-heading"
+            className="text-center font-display text-2xl text-ink sm:text-3xl"
+          >
             Before your session
-          </h3>
+          </h2>
           <div className="mt-10 space-y-10">
             {faqGroups.map((group) => (
               <div key={group.title}>
-                <p className="eyebrow text-honey-dark">{group.title}</p>
+                <h3 className="eyebrow text-honey-dark">{group.title}</h3>
                 <div className="mt-4 space-y-3">
                   {group.items.map((faq) => (
                     <details
@@ -114,7 +124,7 @@ export function Contact() {
               </div>
             ))}
           </div>
-        </div>
+        </section>
       </Container>
     </section>
   );

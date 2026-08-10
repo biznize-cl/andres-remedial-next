@@ -39,9 +39,14 @@ yarn-error.log*
 .vercel
 
 # raw source assets — optimized copies are committed under public/
+# Case matters on Linux/CI even though macOS matches either way; the directory
+# in this repo is PHOTOS/, so both spellings are listed.
 /photos/
+/PHOTOS/
 /*.docx
 /*.pdf
+# Master logo artwork lives outside the app; only the exported PNGs ship.
+/*.svg
 
 # typescript
 *.tsbuildinfo

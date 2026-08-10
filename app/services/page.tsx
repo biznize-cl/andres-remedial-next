@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/Reveal";
 import { Contours } from "@/components/Contours";
 import { BookingEmbed } from "@/components/BookingEmbed";
+import { BreadcrumbJsonLd } from "@/components/JsonLd";
 import { serviceDetail, site } from "@/lib/content";
 
 const s = serviceDetail;
@@ -23,23 +25,37 @@ const TECH_BENTO = [
   { span: "col-span-2", full: true }, // Movement & Rehab (wide)
 ];
 
+const ogTitle = `Remedial Massage Treatment | ${site.businessName}`;
+const ogDescription =
+  "Assessment-led remedial massage in Mornington. Book online with Andres Remedial.";
+
 export const metadata: Metadata = {
   title: "Remedial Massage Treatment",
   description:
     "A full remedial massage treatment in Mornington. Assessment-led, hands-on care using remedial and deep-tissue massage, dry needling, and movement guidance. $147 for 60 minutes.",
   alternates: { canonical: "/services" },
+  // See the note in app/about/page.tsx: openGraph and twitter each replace the
+  // root's block wholesale, so every field they need is repeated here.
   openGraph: {
-    title: `Remedial Massage Treatment | ${site.businessName}`,
-    description:
-      "Assessment-led remedial massage in Mornington. Book online with Andres Remedial.",
+    type: "website",
+    locale: "en_AU",
+    siteName: site.businessName,
+    title: ogTitle,
+    description: ogDescription,
     url: `${site.url}/services`,
-    images: [{ url: "/og.svg", width: 1200, height: 630 }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: ogTitle,
+    description: ogDescription,
   },
 };
 
 export default function ServicesPage() {
   return (
     <>
+      <BreadcrumbJsonLd name="Remedial Massage Treatment" path="/services" />
+
       {/* 1 — Intro band */}
       <section className="relative overflow-hidden bg-brand text-cream">
         <Contours
@@ -120,6 +136,18 @@ export default function ServicesPage() {
             heading={s.techniques.heading}
             intro={s.techniques.intro}
           />
+          {/* Contextual link to /about — the only other body link between the
+              two subpages, and the reason the About page isn't an orphan. */}
+          <p className="mt-4 text-[0.95rem] text-ink-soft">
+            Which ones I reach for comes from my{" "}
+            <Link
+              href="/about"
+              className="font-medium text-honey-dark underline-offset-2 hover:underline"
+            >
+              background in physiotherapy and high-performance sport
+            </Link>
+            .
+          </p>
           <div className="mt-14 grid auto-rows-[11rem] grid-cols-2 gap-4 sm:auto-rows-[12rem] md:grid-cols-4">
             {s.techniques.items.map((item, i) => {
               const b = TECH_BENTO[i] ?? { span: "", full: true };
@@ -129,9 +157,14 @@ export default function ServicesPage() {
                   delay={(i % 3) * 70}
                   className={`group relative flex h-full flex-col justify-end overflow-hidden rounded-2xl border border-cream/10 shadow-sm ${b.span}`}
                 >
+                  {/*
+                    alt="" on purpose: the <h3> directly below carries the same
+                    text, so a real alt made screen readers announce every tile
+                    name twice. The image is decorative in this card.
+                  */}
                   <Image
                     src={item.image}
-                    alt={item.name}
+                    alt=""
                     fill
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
@@ -216,7 +249,7 @@ export default function ServicesPage() {
             <div className="relative mx-auto aspect-[4/3] w-full max-w-md overflow-hidden rounded-[var(--radius-xl2)] border border-cream/15 shadow-2xl">
               <Image
                 src="/images/chiro-collective.jpg"
-                alt="Andres at The Chiro Collective, Mornington Peninsula"
+                alt="The treatment room at The Chiro Collective, Mornington, where sessions take place"
                 fill
                 sizes="(max-width: 1024px) 100vw, 40vw"
                 className="object-cover"
@@ -229,9 +262,11 @@ export default function ServicesPage() {
       {/* 6 — Booking */}
       <section id="book" className="scroll-mt-20 py-20 sm:py-28">
         <Container>
+          {/* Heading differs from the home and /about CTAs so each page has a
+              distinct outline rather than three identical h2s. */}
           <SectionHeading
             eyebrow="Book"
-            heading="Ready when you are."
+            heading="Book your treatment."
             intro="Choose a time that suits you. New clients welcome, no referral needed."
             align="center"
           />

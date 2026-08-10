@@ -2,10 +2,12 @@ import Image from "next/image";
 import { Container } from "@/components/ui/Container";
 import { site } from "@/lib/content";
 
+// "About" points at the /about page, not the /#about homepage section — see
+// the note on NAV in Header.tsx.
 const NAV = [
   { label: "Home", href: "/" },
   { label: "Treatments", href: "/services" },
-  { label: "About", href: "/#about" },
+  { label: "About", href: "/about" },
   { label: "Rebates", href: "/#rebates" },
   { label: "Book", href: "/#book" },
   { label: "Visit", href: "/#contact" },
@@ -45,12 +47,29 @@ export function Footer() {
 
           <div className="text-sm">
             <p className="text-cream">Get in touch</p>
-            <a href={site.phoneHref} className="mt-2 block hover:text-honey">
+            {/*
+              Name, address and phone in the footer so every page carries them,
+              not just the home page's contact section. For a single-location
+              local business, a page without an address is a page that gives
+              search engines nothing to tie to the Google listing.
+            */}
+            <address className="mt-2 not-italic leading-relaxed">
+              <span className="block">{site.address.venue}</span>
+              <span className="block">{site.address.street}</span>
+              <span className="block">
+                {site.address.suburb} {site.address.state}{" "}
+                {site.address.postcode}
+              </span>
+            </address>
+            <a href={site.phoneHref} className="mt-3 block hover:text-honey">
               {site.phone}
             </a>
             <a href={`mailto:${site.email}`} className="block hover:text-honey">
               {site.email}
             </a>
+            <p className="mt-3 text-sage-light/80">
+              {site.hours[0].day} {site.hours[0].time}
+            </p>
             <div className="mt-4 flex gap-3">
               {site.socials.instagram ? (
                 <a href={site.socials.instagram} aria-label="Instagram" className="hover:text-honey" target="_blank" rel="noopener noreferrer">
@@ -82,10 +101,12 @@ export function Footer() {
           </div>
           <p className="mt-4 text-center text-xs text-sage-light/60">
             Designed &amp; developed by{" "}
+            {/* nofollow: a sitewide followed link to the developer's own site
+                passes ranking signal off every page of the client's site. */}
             <a
               href="https://www.biznize.cl"
               target="_blank"
-              rel="noopener noreferrer"
+              rel="noopener noreferrer nofollow"
               className="font-medium text-sage-light underline-offset-2 hover:text-honey"
             >
               Biznize

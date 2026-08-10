@@ -2,14 +2,24 @@ import Image from "next/image";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 import { Contours } from "@/components/Contours";
-import { hero, site } from "@/lib/content";
+import { hero } from "@/lib/content";
 
 /**
  * Hero — the thesis of the page. Dark green field, the contour signature
  * drifting behind, a confident serif headline, a real treatment photo, and
  * the booking action front and centre.
+ *
+ * `rating` is the live Google score, fetched once in app/page.tsx and shared
+ * with the Reviews section. Both the badge and the floating chip are hidden
+ * when it's unavailable — better a missing chip than a stale number that
+ * contradicts the reviews further down the same page.
  */
-export function Hero() {
+export function Hero({ rating }: { rating?: number }) {
+  const badges = [
+    ...(rating ? [`Rated ${rating.toFixed(1)} ★ on Google`] : []),
+    ...hero.badges,
+  ];
+
   return (
     <section
       id="top"
@@ -44,7 +54,7 @@ export function Hero() {
           </div>
 
           <ul className="mt-12 flex flex-wrap gap-x-8 gap-y-3 text-sm text-sage-light">
-            {hero.badges.map((badge) => (
+            {badges.map((badge) => (
               <li key={badge} className="flex items-center gap-2">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#9cc3aa]" aria-hidden="true" />
                 {badge}
@@ -89,17 +99,20 @@ export function Hero() {
               />
             </div>
           </div>
-          {/* Floating proof chip — verified from his Google listing. */}
-          <div className="absolute -bottom-5 -left-5 hidden rounded-2xl border border-cream/15 bg-brand-dark/80 px-5 py-4 backdrop-blur-sm sm:block">
-            <p className="font-display text-2xl text-[#9cc3aa]">5.0 ★</p>
-            <p className="text-xs text-sage-light">Google rated</p>
-          </div>
+          {/* Floating proof chip — the live Google score, not a fixed one. */}
+          {rating ? (
+            <div className="absolute -bottom-5 -left-5 hidden rounded-2xl border border-cream/15 bg-brand-dark/80 px-5 py-4 backdrop-blur-sm sm:block">
+              <p className="font-display text-2xl text-[#9cc3aa]">
+                {rating.toFixed(1)} ★
+              </p>
+              <p className="text-xs text-sage-light">Google rated</p>
+            </div>
+          ) : null}
         </div>
       </Container>
 
       {/* Warm divider into the limestone body. */}
       <div className="h-px w-full bg-gradient-to-r from-transparent via-sage/30 to-transparent" />
-      <p className="sr-only">{site.businessName}, remedial massage in Mornington.</p>
     </section>
   );
 }
