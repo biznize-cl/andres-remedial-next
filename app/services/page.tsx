@@ -139,12 +139,14 @@ export default function ServicesPage() {
           {/* Contextual link to /about — the only other body link between the
               two subpages, and the reason the About page isn't an orphan. */}
           <p className="mt-4 text-[0.95rem] text-ink-soft">
-            Which ones I reach for comes from my{" "}
+            Rather than following the same formula for everyone, I choose
+            techniques based on what I find during your assessment, how your
+            body responds to treatment, and my{" "}
             <Link
               href="/about"
               className="font-medium text-honey-dark underline-offset-2 hover:underline"
             >
-              background in physiotherapy and high-performance sport
+              background in physiotherapy and competitive sport
             </Link>
             .
           </p>
