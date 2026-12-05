@@ -104,7 +104,7 @@ export function Footer() {
             {/* nofollow: a sitewide followed link to the developer's own site
                 passes ranking signal off every page of the client's site. */}
             <a
-              href="https://www.biznize.cl"
+              href="https://www.biznize.com"
               target="_blank"
               rel="noopener noreferrer nofollow"
               className="font-medium text-sage-light underline-offset-2 hover:text-honey"
